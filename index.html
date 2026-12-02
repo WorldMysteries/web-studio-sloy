@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СЛОЙ° — студия цифрового дизайна и разработки</title>
+<meta name="description" content="СЛОЙ° — студия цифрового дизайна и разработки. Бренды, сайты, диджитал-продукты, motion. Москва, с 2014 года.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800;900&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+  :root{
+    --bg:#0C0B09;
+    --surface:#141310;
+    --surface2:#1A1915;
+    --line:rgba(234,228,214,.14);
+    --line-soft:rgba(234,228,214,.07);
+    --bone:#EAE4D6;
+    --muted:#9A9384;
+    --accent:#FF4A1F;
+    --accent-soft:rgba(255,74,31,.14);
+  }
+  html{ scroll-behavior:smooth; color-scheme:dark; }
+  body{
+    background:var(--bg);
+    color:var(--bone);
+    font-family:'Golos Text',system-ui,sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--accent); color:#160B07; }
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background:var(--bg); }
+  ::-webkit-scrollbar-thumb{ background:#2A2822; border-radius:5px; }
+  ::-webkit-scrollbar-thumb:hover{ background:var(--accent); }
+
+  .font-display{ font-family:'Unbounded',system-ui,sans-serif; }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+  .muted{ color:var(--muted); }
+  .text-stroke{
+    color:transparent;
+    -webkit-text-stroke:1.5px rgba(234,228,214,.55);
+  }
+  .text-stroke-accent{
+    color:transparent;
+    -webkit-text-stroke:1.5px var(--accent);
+  }
+
+  /* ---------- noise ---------- */
+  .noise{
+    position:fixed; inset:0; z-index:80; pointer-events:none;
+    opacity:.055; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- progress bar ---------- */
+  #pbar{
+    position:fixed; top:0; left:0; right:0; height:2px; z-index:90;
+    background:var(--accent); transform:scaleX(0); transform-origin:0 50%;
+  }
+
+  /* ---------- header ---------- */
+  #header{
+    transition:background .4s ease, border-color .4s ease, backdrop-filter .4s ease;
+    border-bottom:1px solid transparent;
+  }
+  #header.scrolled{
+    background:rgba(12,11,9,.82);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom-color:var(--line-soft);
+  }
+  .nav-link{ position:relative; }
+  .nav-link::after{
+    content:""; position:absolute; left:0; bottom:-4px; height:1px; width:100%;
+    background:var(--accent); transform:scaleX(0); transform-origin:100% 50%;
+    transition:transform .45s cubic-bezier(.22,1,.36,1);
+  }
+  .nav-link:hover::after{ transform:scaleX(1); transform-origin:0 50%; }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; gap:.6rem;
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.18em;
+    text-transform:uppercase; padding:.95rem 1.6rem;
+    border:1px solid var(--line); color:var(--bone);
+    transition:background .35s ease,color .35s ease,border-color .35s ease,transform .35s ease;
+    cursor:pointer;
+  }
+  .btn:hover{ background:var(--accent); border-color:var(--accent); color:#160B07; transform:translateY(-2px); }
+  .btn-solid{ background:var(--accent); border-color:var(--accent); color:#160B07; }
+  .btn-solid:hover{ background:var(--bone); border-color:var(--bone); }
+  .btn .arr{ transition:transform .35s ease; }
+  .btn:hover .arr{ transform:translate(3px,-3px); }
+
+  /* ---------- hero ---------- */
+  .hero-grid-bg{
+    background-image:repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), var(--line-soft) calc(25% - 1px), var(--line-soft) 25%);
+  }
+  .hero-glow{
+    background:radial-gradient(58% 52% at 72% 18%, rgba(255,74,31,.16), transparent 70%);
+  }
+  .hero-title{
+    font-size:clamp(3.1rem, 13.5vw, 11.5rem);
+    line-height:.94; letter-spacing:-.01em; font-weight:900;
+  }
+  .badge-spin{ animation:spin 18s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .pulse-dot{ position:relative; width:8px; height:8px; border-radius:50%; background:var(--accent); }
+  .pulse-dot::after{
+    content:""; position:absolute; inset:-5px; border-radius:50%;
+    border:1px solid var(--accent); animation:pulse 1.8s ease-out infinite;
+  }
+  @keyframes pulse{ 0%{ transform:scale(.5); opacity:1; } 100%{ transform:scale(1.7); opacity:0; } }
+  .scroll-line{ position:relative; width:1px; height:64px; background:var(--line); overflow:hidden; }
+  .scroll-line::after{
+    content:""; position:absolute; left:0; top:0; width:1px; height:22px;
+    background:var(--accent); animation:sdot 2.2s cubic-bezier(.45,0,.55,1) infinite;
+  }
+  @keyframes sdot{ 0%{ transform:translateY(-24px); } 100%{ transform:translateY(66px); } }
+
+  /* ---------- marquee ---------- */
+  .marquee{ overflow:hidden; border-block:1px solid var(--line-soft); background:var(--surface); }
+  .mq-track{ display:flex; width:max-content; animation:mq 30s linear infinite; }
+  .marquee:hover .mq-track{ animation-play-state:paused; }
+  .mq-group{ display:flex; align-items:center; gap:3rem; padding:1.15rem 3rem 1.15rem 0; flex-shrink:0; }
+  .mq-item{
+    font-family:'Unbounded',sans-serif; font-weight:400; font-size:1.05rem;
+    text-transform:uppercase; letter-spacing:.05em; white-space:nowrap;
+  }
+  .mq-item.out{ color:transparent; -webkit-text-stroke:1px rgba(234,228,214,.5); }
+  .mq-sep{ color:var(--accent); font-size:.9rem; }
+  @keyframes mq{ to{ transform:translateX(-50%); } }
+
+  /* ---------- sections ---------- */
+  section{ scroll-margin-top:90px; }
+  .label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.28em;
+    text-transform:uppercase; color:var(--accent);
+  }
+  .h2{
+    font-family:'Unbounded',sans-serif; font-weight:800;
+    font-size:clamp(1.9rem, 4.6vw, 3.4rem); line-height:1.08;
+  }
+
+  /* ---------- reveal / line-mask ---------- */
+  .reveal{ opacity:0; transform:translateY(30px);
+    transition:opacity .9s ease, transform .9s cubic-bezier(.22,1,.36,1); }
+  .reveal.in{ opacity:1; transform:none; }
+  .d1{ transition-delay:.12s; } .d2{ transition-delay:.24s; } .d3{ transition-delay:.36s; } .d4{ transition-delay:.48s; }
+  .lm{ overflow:hidden; display:block; }
+  .lm > span{ display:block; transform:translateY(112%);
+    transition:transform 1.05s cubic-bezier(.22,1,.36,1); }
+  .lm.in > span{ transform:none; }
+
+  /* ---------- works ---------- */
+  .work-card{ border:1px solid var(--line-soft); background:var(--surface);
+    transition:border-color .4s ease, transform .4s ease; }
+  .work-card:hover{ border-color:rgba(255,74,31,.55); transform:translateY(-4px); }
+  .wcf{ overflow:hidden; position:relative; }
+  .wcf img{ width:100%; height:100%; object-fit:cover; display:block;
+    transition:transform 1.4s cubic-bezier(.22,1,.36,1); }
+  .work-card:hover .wcf img{ transform:scale(1.07); }
+  .wcf::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, transparent 55%, rgba(12,11,9,.55));
+    opacity:0; transition:opacity .5s ease;
+  }
+  .work-card:hover .wcf::after{ opacity:1; }
+  .kb img{ animation:kb 16s ease-in-out infinite alternate; }
+  @keyframes kb{ from{ transform:scale(1); } to{ transform:scale(1.09); } }
+  .work-arrow{
+    display:inline-block; font-size:1.4rem; line-height:1; color:var(--muted);
+    transition:transform .4s cubic-bezier(.22,1,.36,1), color .4s ease;
+  }
+  .work-card:hover .work-arrow{ transform:translate(5px,-5px); color:var(--accent); }
+
+  /* ---------- services rows ---------- */
+  .svc-row{
+    display:grid; grid-template-columns:70px 1fr 1.1fr 48px; align-items:center; gap:1.5rem;
+    padding:1.7rem 1rem; border-top:1px solid var(--line-soft);
+    transition:background .4s ease, padding-left .4s ease; cursor:default;
+  }
+  .svc-row:last-child{ border-bottom:1px solid var(--line-soft); }
+  .svc-row:hover{ background:var(--surface); padding-left:1.6rem; }
+  .svc-num{ font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--muted); transition:color .35s ease; }
+  .svc-row:hover .svc-num{ color:var(--accent); }
+  .svc-title{ font-family:'Unbounded',sans-serif; font-weight:600; font-size:clamp(1.05rem,2.2vw,1.55rem); transition:transform .4s ease; }
+  .svc-row:hover .svc-title{ transform:translateX(6px); }
+  .svc-arr{ opacity:0; transform:translateX(-10px); transition:.4s ease; color:var(--accent); }
+  .svc-row:hover .svc-arr{ opacity:1; transform:none; }
+
+  /* ---------- process ---------- */
+  .step-card{ border:1px solid var(--line-soft); background:var(--surface); padding:1.8rem; position:relative;
+    transition:border-color .4s ease, transform .4s ease; }
+  .step-card:hover{ border-color:rgba(255,74,31,.5); transform:translateX(6px); }
+  .step-num{
+    font-family:'Unbounded',sans-serif; font-weight:900; font-size:3rem; line-height:1;
+    color:transparent; -webkit-text-stroke:1px rgba(234,228,214,.4);
+    transition:.4s ease;
+  }
+  .step-card:hover .step-num{ -webkit-text-stroke:1px var(--accent); }
+
+  /* ---------- testimonials (scattered postcards) ---------- */
+  .postcard{
+    background:var(--surface2); border:1px solid var(--line-soft); padding:1.8rem;
+    transition:transform .5s cubic-bezier(.22,1,.36,1), border-color .4s ease;
+  }
+  .pc-1{ transform:rotate(-2deg); }
+  .pc-2{ transform:rotate(1.6deg) translateY(18px); }
+  .pc-3{ transform:rotate(-1.2deg); }
+  .postcard:hover{ transform:rotate(0) translateY(-6px); border-color:rgba(255,74,31,.5); }
+  .postcard .quote-mark{ font-family:'Unbounded',sans-serif; font-size:2.2rem; color:var(--accent); line-height:.6; }
+
+  /* ---------- awards / clients ---------- */
+  .award-row{ display:grid; grid-template-columns:64px 1fr auto; gap:1rem; padding:1rem 0;
+    border-top:1px solid var(--line-soft); transition:padding-left .35s ease; }
+  .award-row:last-child{ border-bottom:1px solid var(--line-soft); }
+  .award-row:hover{ padding-left:.5rem; }
+  .award-row:hover .award-name{ color:var(--accent); }
+  .award-name{ transition:color .3s ease; }
+  .client-tag{
+    font-family:'Unbounded',sans-serif; font-weight:600; font-size:.95rem; letter-spacing:.06em;
+    padding:.9rem 1.3rem; border:1px solid var(--line-soft); color:var(--muted);
+    transition:.35s ease; cursor:default;
+  }
+  .client-tag:hover{ color:var(--bone); border-color:var(--accent); transform:translateY(-3px); }
+
+  /* ---------- form ---------- */
+  .field{ width:100%; background:transparent; border:none; border-bottom:1px solid var(--line);
+    padding:.9rem 0; color:var(--bone); font-size:1rem; font-family:'Golos Text',sans-serif;
+    transition:border-color .35s ease; border-radius:0; }
+  .field:focus{ outline:none; border-bottom-color:var(--accent); }
+  .field::placeholder{ color:#6d675a; }
+  select.field{ appearance:none; -webkit-appearance:none; cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A9384' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right .2rem center; }
+  select.field option{ background:var(--surface); color:var(--bone); }
+
+  /* ---------- footer ---------- */
+  .footer-word{
+    font-family:'Unbounded',sans-serif; font-weight:900; line-height:.85;
+    font-size:clamp(4rem, 16vw, 15rem);
+    color:transparent; -webkit-text-stroke:1px rgba(234,228,214,.22);
+    transition:.6s ease; user-select:none;
+  }
+  .footer-word:hover{ -webkit-text-stroke:1px var(--accent); }
+
+  /* ---------- menu ---------- */
+  #menu{
+    position:fixed; inset:0; z-index:70; background:rgba(12,11,9,.97);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    display:flex; flex-direction:column; justify-content:center; padding:2rem 8vw;
+    opacity:0; visibility:hidden; transition:opacity .45s ease, visibility .45s ease;
+  }
+  body.menu-open{ overflow:hidden; }
+  body.menu-open #menu{ opacity:1; visibility:visible; }
+  body.menu-open .menu-link{ animation:mlink .6s cubic-bezier(.22,1,.36,1) both; }
+  body.menu-open .menu-link:nth-child(2){ animation-delay:.06s; }
+  body.menu-open .menu-link:nth-child(3){ animation-delay:.12s; }
+  body.menu-open .menu-link:nth-child(4){ animation-delay:.18s; }
+  body.menu-open .menu-link:nth-child(5){ animation-delay:.24s; }
+  @keyframes mlink{ from{ opacity:0; transform:translateY(30px); } to{ opacity:1; transform:none; } }
+  .menu-link{
+    font-family:'Unbounded',sans-serif; font-weight:800; font-size:clamp(2rem,8vw,3.4rem);
+    padding:.5rem 0; transition:color .3s ease, padding-left .3s ease;
+  }
+  .menu-link:hover{ color:var(--accent); padding-left:1rem; }
+  .menu-btn span{ display:block; width:26px; height:2px; background:var(--bone); transition:.35s ease; }
+  .menu-btn span + span{ margin-top:6px; }
+  body.menu-open .menu-btn span:first-child{ transform:translateY(4px) rotate(45deg); }
+  body.menu-open .menu-btn span:last-child{ transform:translateY(-4px) rotate(-45deg); }
+
+  /* ---------- reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .mq-track, .badge-spin, .kb img, .scroll-line::after, .pulse-dot::after{ animation:none !important; }
+    .reveal, .lm > span{ opacity:1 !important; transform:none !important; transition:none !important; }
+    .work-card, .wcf img, .step-card, .postcard, .btn, .svc-title, .svc-row{ transition:none !important; }
+    *{ scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<div class="noise" aria-hidden="true"></div>
+<div id="pbar" aria-hidden="true"></div>
+
+<!-- ============ HEADER ============ -->
+<header id="header" class="fixed top-0 left-0 right-0 z-[60]">
+  <div class="max-w-[1400px] mx-auto px-5 md:px-10 h-[72px] flex items-center justify-between gap-6">
+    <a href="#top" class="font-display font-extrabold text-xl tracking-tight">СЛОЙ<span style="color:var(--accent)">°</span></a>
+    <nav class="hidden md:flex items-center gap-8">
+      <a href="#works" class="nav-link mono text-xs uppercase tracking-[.18em]">Работы</a>
+      <a href="#services" class="nav-link mono text-xs uppercase tracking-[.18em]">Услуги</a>
+      <a href="#process" class="nav-link mono text-xs uppercase tracking-[.18em]">Процесс</a>
+      <a href="#voices" class="nav-link mono text-xs uppercase tracking-[.18em]">Отзывы</a>
+    </nav>
+    <div class="flex items-center gap-5">
+      <span class="hidden lg:block mono text-xs muted"><span class="js-clock">--:--:--</span> МСК</span>
+      <a href="#contact" class="btn hidden sm:inline-flex">Связаться <span class="arr">↗</span></a>
+      <button id="menuBtn" class="menu-btn md:hidden flex flex-col justify-center w-10 h-10" aria-label="Меню" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MOBILE MENU ============ -->
+<div id="menu" aria-hidden="true">
+  <button id="menuClose" class="absolute top-6 right-6 mono text-xs uppercase tracking-[.2em] muted hover:text-[color:var(--accent)]" style="color:var(--muted)">Закрыть ✕</button>
+  <a class="menu-link" href="#works">Работы</a>
+  <a class="menu-link" href="#services">Услуги</a>
+  <a class="menu-link" href="#process">Процесс</a>
+  <a class="menu-link" href="#voices">Отзывы</a>
+  <a class="menu-link" href="#contact" style="color:var(--accent)">Контакт</a>
+  <p class="mono text-xs mt-12" style="color:var(--muted)">hello@sloystudio.ru · Москва, с 2014</p>
+</div>
+
+<!-- ============ HERO ============ -->
+<section id="top" class="relative min-h-screen flex flex-col justify-end overflow-hidden hero-grid-bg">
+  <div class="absolute inset-0 hero-glow pointer-events-none" aria-hidden="true"></div>
+
+  <div class="relative max-w-[1400px] mx-auto w-full px-5 md:px-10 pt-32 pb-10">
+    <div class="flex items-center justify-between mono text-[11px] uppercase tracking-[.25em] muted mb-10">
+      <span>Студия цифрового производства</span>
+      <span class="hidden md:inline">55.75° N — 37.62° E</span>
+    </div>
+
+    <div class="relative">
+      <h1 class="font-display select-none" aria-label="Слой студия">
+        <span class="hero-title block" id="heroWord" data-scramble="СЛОЙ°">СЛОЙ°</span>
+        <span class="hero-title block text-stroke" aria-hidden="true">СТУДИЯ</span>
+      </h1>
+
+      <!-- rotating badge -->
+      <div class="hidden lg:flex absolute -top-6 right-[8%] w-36 h-36" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="badge-spin w-full h-full">
+          <defs>
+            <path id="circ" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/>
+          </defs>
+          <text style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:2.6px; fill:#EAE4D6;">
+            <textPath href="#circ">ОТКРЫТЫ К ПРОЕКТАМ • 2026 • ОТКРЫТЫ К ПРОЕКТАМ •</textPath>
+          </text>
+        </svg>
+        <span class="absolute inset-0 flex items-center justify-center" style="color:var(--accent); font-size:1.5rem;">✳</span>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-12 gap-10 items-end mt-12">
+      <p class="md:col-span-5 text-lg leading-relaxed reveal" style="color:var(--muted)">
+        Придумываем концепции, проектируем интерфейсы и доводим до запуска —
+        от лендинга до сложного цифрового продукта. Без шаблонов.
+      </p>
+      <div class="md:col-span-4 grid grid-cols-3 gap-6 reveal d1 mono text-[11px] uppercase tracking-[.18em]">
+        <div><div class="muted mb-2">Основана</div><div>2014</div></div>
+        <div><div class="muted mb-2">Штаб</div><div>Москва</div></div>
+        <div><div class="muted mb-2">Время</div><div><span class="js-clock">--:--:--</span></div></div>
+      </div>
+      <div class="md:col-span-3 flex md:justify-end reveal d2">
+        <div class="flex items-center gap-3 border px-4 py-3" style="border-color:var(--line-soft)">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span class="mono text-[11px] uppercase tracking-[.18em]">Свободны с марта</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4 mt-14 mono text-[10px] uppercase tracking-[.3em] muted">
+      <div class="scroll-line" aria-hidden="true"></div>
+      <span>Листайте</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="mq-track">
+    <div class="mq-group">
+      <span class="mq-item">Бренд-идентичность</span><span class="mq-sep">✦</span>
+      <span class="mq-item out">Веб-дизайн</span><span class="mq-sep">✦</span>
+      <span class="mq-item">Разработка</span><span class="mq-sep">✦</span>
+      <span class="mq-item out">Диджитал-продукты</span><span class="mq-sep">✦</span>
+      <span class="mq-item">Motion &amp; 3D</span><span class="mq-sep">✦</span>
+      <span class="mq-item out">Поддержка и рост</span><span class="mq-sep">✦</span>
+    </div>
+    <div class="mq-group">
+      <span class="mq-item">Бренд-идентичность</span><span class="mq-sep">✦</span>
+      <span class="mq-item out">Веб-дизайн</span><span class="mq-sep">✦</span>
+      <span class="mq-item">Разработка</span><span class="mq-sep">✦</span>
+      <span class="mq-item out">Диджитал-продукты</span><span class="mq-sep">✦</span>
+      <span class="mq-item">Motion &amp; 3D</span><span class="mq-sep">✦</span>
+      <span class="mq-item out">Поддержка и рост</span><span class="mq-sep">✦</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MANIFESTO / STATS ============ -->
+<section id="about" class="py-28 md:py-36">
+  <div class="max-w-[1400px] mx-auto px-5 md:px-10">
+    <div class="grid md:grid-cols-12 gap-10">
+      <div class="md:col-span-3">
+        <span class="label reveal" data-scramble="[ 00 — Манифест ]">[ 00 — Манифест ]</span>
+      </div>
+      <div class="md:col-span-9">
+        <h2 class="h2 leading-snug">
+          <span class="lm"><span>Хороший цифровой продукт —</span></span>
+          <span class="lm" style="transition-delay:.12s"><span>это точное сочетание <em class="not-italic" style="color:var(--accent)">стратегии,</em></span></span>
+          <span class="lm" style="transition-delay:.24s"><span>формы и технологии.</span></span>
+        </h2>
+        <p class="mt-10 max-w-2xl text-lg leading-relaxed reveal d1" style="color:var(--muted)">
+          Мы не продаём «красивые картинки». Каждый проект получает собственную систему,
+          свой голос и измеримый результат: рост конверсии, скорости, узнаваемости.
+          С 2014 года мы запускаем то, за что не страшно отвечать цифрами.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-px mt-20 border" style="border-color:var(--line-soft); background:var(--line-soft)">
+      <div class="p-8 reveal" style="background:var(--bg)">
+        <div class="font-display font-extrabold text-5xl md:text-6xl" data-count="12">12</div>
+        <div class="mono text-[11px] uppercase tracking-[.2em] muted mt-3">лет практики</div>
+      </div>
+      <div class="p-8 reveal d1" style="background:var(--bg)">
+        <div class="font-display font-extrabold text-5xl md:text-6xl" data-count="148" data-suffix="+">148+</div>
+        <div class="mono text-[11px] uppercase tracking-[.2em] muted mt-3">проекта запущено</div>
+      </div>
+      <div class="p-8 reveal d2" style="background:var(--bg)">
+        <div class="font-display font-extrabold text-5xl md:text-6xl" data-count="31">31</div>
+        <div class="mono text-[11px] uppercase tracking-[.2em] muted mt-3">наград и номинаций</div>
+      </div>
+      <div class="p-8 reveal d3" style="background:var(--bg)">
+        <div class="font-display font-extrabold text-5xl md:text-6xl" style="color:var(--accent)" data-count="96" data-suffix="%">96%</div>
+        <div class="mono text-[11px] uppercase tracking-[.2em] muted mt-3">клиентов возвращаются</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WORKS ============ -->
+<section id="works" class="py-28 md:py-36" style="background:var(--surface)">
+  <div class="max-w-[1400px] mx-auto px-5 md:px-10">
+    <div class="flex flex-wrap items-end justify-between gap-6 mb-14">
+      <div>
+        <span class="label reveal" data-scramble="[ 01 — Работы ]">[ 01 — Работы ]</span>
+        <h2 class="h2 mt-4 lm"><span>Избранные проекты</span></h2>
+      </div>
+      <p class="mono text-xs uppercase tracking-[.2em] muted reveal d1">2023 — 2026 · 6 кейсов</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <a href="#contact" class="work-card group md:col-span-2 block reveal">
+        <div class="wcf kb aspect-[16/10]">
+          <img src="https://picsum.photos/seed/sloystudio-mercury-fintech/1600/1000" alt="Финтех-платформа Меркурий" loading="eager">
+        </div>
+        <div class="px-6 py-6 flex items-end justify-between gap-6">
+          <div>
+            <div class="mono text-[11px] uppercase tracking-[.22em] muted">Финтех · Дизайн · Разработка</div>
+            <h3 class="font-display font-semibold text-2xl md:text-3xl mt-2">«Меркурий» — платформа</h3>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="mono text-xs muted mb-1">2025</div>
+            <span class="work-arrow">↗</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="#contact" class="work-card group block reveal">
+        <div class="wcf aspect-[4/3]">
+          <img src="https://picsum.photos/seed/sloystudio-northlight-festival/1000/750" alt="Фестиваль Северный свет" loading="lazy">
+        </div>
+        <div class="px-6 py-5 flex items-end justify-between gap-4">
+          <div>
+            <div class="mono text-[11px] uppercase tracking-[.22em] muted">Бренд · Сайт · 3D</div>
+            <h3 class="font-display font-semibold text-xl mt-2">Фестиваль «Северный свет»</h3>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="mono text-xs muted mb-1">2025</div>
+            <span class="work-arrow">↗</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="#contact" class="work-card group block reveal d1">
+        <div class="wcf aspect-[4/3]">
+          <img src="https://picsum.photos/seed/sloystudio-atelier-fashion/1000/750" alt="Интернет-магазин Ателье №7" loading="lazy">
+        </div>
+        <div class="px-6 py-5 flex items-end justify-between gap-4">
+          <div>
+            <div class="mono text-[11px] uppercase tracking-[.22em] muted">E-commerce · Цифра</div>
+            <h3 class="font-display font-semibold text-xl mt-2">«Ателье №7» — магазин</h3>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="mono text-xs muted mb-1">2024</div>
+            <span class="work-arrow">↗</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="#contact" class="work-card group block reveal">
+        <div class="wcf aspect-[4/3]">
+          <img src="https://picsum.photos/seed/sloystudio-museum-art/1000/750" alt="Сайт музея современного искусства" loading="lazy">
+        </div>
+        <div class="px-6 py-5 flex items-end justify-between gap-4">
+          <div>
+            <div class="mono text-[11px] uppercase tracking-[.22em] muted">Интерактив · Вёрстка</div>
+            <h3 class="font-display font-semibold text-xl mt-2">Музей современного искусства</h3>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="mono text-xs muted mb-1">2024</div>
+            <span class="work-arrow">↗</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="#contact" class="work-card group block reveal d1">
+        <div class="wcf aspect-[4/3]">
+          <img src="https://picsum.photos/seed/sloystudio-vector-saas/1000/750" alt="SaaS-аналитика Вектор" loading="lazy">
+        </div>
+        <div class="px-6 py-5 flex items-end justify-between gap-4">
+          <div>
+            <div class="mono text-[11px] uppercase tracking-[.22em] muted">SaaS · Продукт</div>
+            <h3 class="font-display font-semibold text-xl mt-2">«Вектор» — SaaS-аналитика</h3>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="mono text-xs muted mb-1">2024</div>
+            <span class="work-arrow">↗</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="#contact" class="work-card group md:col-span-2 block reveal">
+        <div class="wcf aspect-[21/9]">
+          <img src="https://picsum.photos/seed/sloystudio-cedar-coffee/1600/700" alt="Бренд Кедр Кофе" loading="lazy">
+        </div>
+        <div class="px-6 py-6 flex items-end justify-between gap-6">
+          <div>
+            <div class="mono text-[11px] uppercase tracking-[.22em] muted">Айдентика · Упаковка · Меню</div>
+            <h3 class="font-display font-semibold text-2xl mt-2">«Кедр Кофе» — кофейный бренд</h3>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="mono text-xs muted mb-1">2023</div>
+            <span class="work-arrow">↗</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section id="services" class="py-28 md:py-36">
+  <div class="max-w-[1400px] mx-auto px-5 md:px-10">
+    <div class="flex flex-wrap items-end justify-between gap-6 mb-14">
+      <div>
+        <span class="label reveal" data-scramble="[ 02 — Услуги ]">[ 02 — Услуги ]</span>
+        <h2 class="h2 mt-4 lm"><span>Что мы делаем</span></h2>
+      </div>
+      <p class="max-w-sm muted text-sm leading-relaxed reveal d1">
+        Полный цикл — от стратегии до поддержки. Берём проект целиком или закрываем конкретный этап.
+      </p>
+    </div>
+
+    <div class="reveal">
+      <div class="svc-row">
+        <span class="svc-num">/01</span>
+        <span class="svc-title">Бренд-идентичность</span>
+        <span class="hidden md:block text-sm muted">Стратегия, нейминг, айдентика, фирменный стиль и гайдлайны, которые живут во всех каналах.</span>
+        <span class="svc-arr">→</span>
+      </div>
+      <div class="svc-row">
+        <span class="svc-num">/02</span>
+        <span class="svc-title">Веб-дизайн и разработка</span>
+        <span class="hidden md:block text-sm muted">Корпоративные сайты, интернет-магазины, промо-страницы. Быстрые, аккуратные, дружелюбные к SEO.</span>
+        <span class="svc-arr">→</span>
+      </div>
+      <div class="svc-row">
+        <span class="svc-num">/03</span>
+        <span class="svc-title">Диджитал-продукты</span>
+        <span class="hidden md:block text-sm muted">UX-исследования, интерфейсы, прототипы и дизайн-системы для SaaS и мобильных сервисов.</span>
+        <span class="svc-arr">→</span>
+      </div>
+      <div class="svc-row">
+        <span class="svc-num">/04</span>
+        <span class="svc-title">Motion и 3D</span>
+        <span class="hidden md:block text-sm muted">Видеоролики, анимации, 3D-сцены и интерактив, которые добавляют продукту характер.</span>
+        <span class="svc-arr">→</span>
+      </div>
+      <div class="svc-row">
+        <span class="svc-num">/05</span>
+        <span class="svc-title">Поддержка и рост</span>
+        <span class="hidden md:block text-sm muted">A/B-тесты, аналитика, итерации после запуска. Растим метрики, а не просто чиним.</span>
+        <span class="svc-arr">→</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS (sticky two-column) ============ -->
+<section id="process" class="py-28 md:py-36" style="background:var(--surface)">
+  <div class="max-w-[1400px] mx-auto px-5 md:px-10 grid md:grid-cols-[1fr_1.35fr] gap-14">
+    <div class="md:sticky md:top-28 self-start">
+      <span class="label reveal" data-scramble="[ 03 — Процесс ]">[ 03 — Процесс ]</span>
+      <h2 class="h2 mt-4 lm"><span>От брифа<br>до запуска</span></h2>
+      <p class="muted mt-8 max-w-md leading-relaxed reveal d1">
+        Прозрачный процесс с фиксированными точками сверки. Вы всегда знаете,
+        что происходит, сколько это стоит и когда будет готово.
+        Сроки и бюджет фиксируем в договоре — и держим.
+      </p>
+      <div class="mt-10 mono text-[11px] uppercase tracking-[.2em] reveal d2" style="color:var(--accent)">
+        ✳ Типовой срок: 6–12 недель
+      </div>
+    </div>
+
+    <div class="space-y-6">
+      <div class="step-card reveal">
+        <div class="flex items-start justify-between gap-6">
+          <span class="step-num">01</span>
+          <span class="mono text-[11px] uppercase tracking-[.2em] muted">1–2 недели</span>
+        </div>
+        <h3 class="font-display font-semibold text-xl mt-6">Discovery</h3>
+        <p class="muted mt-3 leading-relaxed text-[15px]">
+          Погружаемся в бизнес: интервью со стейкхолдерами, метрики, конкуренты,
+          аудитория. Формулируем задачу в цифрах и определяем критерии успеха.
+        </p>
+      </div>
+      <div class="step-card reveal d1">
+        <div class="flex items-start justify-between gap-6">
+          <span class="step-num">02</span>
+          <span class="mono text-[11px] uppercase tracking-[.2em] muted">1–3 недели</span>
+        </div>
+        <h3 class="font-display font-semibold text-xl mt-6">Стратегия</h3>
+        <p class="muted mt-3 leading-relaxed text-[15px]">
+          Концепция, структура, сценарии и кликабельный прототип.
+          Показываем направление до того, как делать пиксели, — так меньше переделок.
+        </p>
+      </div>
+      <div class="step-card reveal d2">
+        <div class="flex items-start justify-between gap-6">
+          <span class="step-num">03</span>
+          <span class="mono text-[11px] uppercase tracking-[.2em] muted">2–6 недель</span>
+        </div>
+        <h3 class="font-display font-semibold text-xl mt-6">Дизайн</h3>
+        <p class="muted mt-3 leading-relaxed text-[15px]">
+          Дизайн-система, интерфейсы, контент-план, motion-концепция.
+          Итерации с фиксированными точками сверки — без «а можно ещё раз всё переделать».
+        </p>
+      </div>
+      <div class="step-card reveal d3">
+        <div class="flex items-start justify-between gap-6">
+          <span class="step-num">04</span>
+          <span class="mono text-[11px] uppercase tracking-[.2em] muted">3–8 недель</span>
+        </div>
+        <h3 class="font-display font-semibold text-xl mt-6">Разработка и запуск</h3>
+        <p class="muted mt-3 leading-relaxed text-[15px]">
+          Вёрстка, интеграции, тесты, перенос на хостинг, настройка аналитики.
+          Запускаем, закладываем замеры и передаём проект с документацией.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VOICES ============ -->
+<section id="voices" class="py-28 md:py-36">
+  <div class="max-w-[1400px] mx-auto px-5 md:px-10">
+    <div class="mb-16">
+      <span class="label reveal" data-scramble="[ 04 — Отзывы ]">[ 04 — Отзывы ]</span>
+      <h2 class="h2 mt-4 lm"><span>Слово клиентам</span></h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      <blockquote class="postcard pc-1 reveal">
+        <div class="quote-mark">“</div>
+        <p class="mt-4 leading-relaxed text-[15px]">
+          Слой сделали нам сайт, который окупился за два месяца. Ребята держат ритм,
+          не теряют детали и говорят на языке цифр, а не «красивых картинок».
+        </p>
+        <footer class="mt-6 mono text-[11px] uppercase tracking-[.18em] muted">
+          Дарья Ким — CMO, «Меркурий»
+        </footer>
+      </blockquote>
+      <blockquote class="postcard pc-2 reveal d1">
+        <div class="quote-mark">“</div>
+        <p class="mt-4 leading-relaxed text-[15px]">
+          Редкая команда, которая сначала разбирается в бизнесе, а потом берётся за дизайн.
+          Результат превзошёл ожидания по каждой метрике из брифа.
+        </p>
+        <footer class="mt-6 mono text-[11px] uppercase tracking-[.18em] muted">
+          Игорь Лавров — CEO, «Вектор»
+        </footer>
+      </blockquote>
+      <blockquote class="postcard pc-3 reveal d2">
+        <div class="quote-mark">“</div>
+        <p class="mt-4 leading-relaxed text-[15px]">
+          Работать в удовольствие — когда каждый рефайн обоснован,
+          а запуск не сдвигается ни на день. Уже ждём следующий проект.
+        </p>
+        <footer class="mt-6 mono text-[11px] uppercase tracking-[.18em] muted">
+          Анна Сорокина — Brand Lead, «Ателье №7»
+        </footer>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AWARDS / CLIENTS ============ -->
+<section class="py-28 md:py-36" style="background:var(--surface)">
+  <div class="max-w-[1400px] mx-auto px-5 md:px-10 grid md:grid-cols-2 gap-16">
+    <div>
+      <span class="label reveal" data-scramble="[ 05 — Награды ]">[ 05 — Награды ]</span>
+      <h2 class="h2 mt-4 mb-10 lm"><span>Признание</span></h2>
+      <div class="reveal">
+        <div class="award-row">
+          <span class="mono text-xs muted">2025</span>
+          <span class="award-name font-medium">Awwwards — Site of the Day</span>
+          <span class="mono text-xs muted">«Северный свет»</span>
+        </div>
+        <div class="award-row">
+          <span class="mono text-xs muted">2025</span>
+          <span class="award-name font-medium">CSSDA — Website of the Month</span>
+          <span class="mono text-xs muted">«Меркурий»</span>
+        </div>
+        <div class="award-row">
+          <span class="mono text-xs muted">2024</span>
+          <span class="award-name font-medium">Webby Awards — Honoree, Best UI</span>
+          <span class="mono text-xs muted">«Вектор»</span>
+        </div>
+        <div class="award-row">
+          <span class="mono text-xs muted">2024</span>
+          <span class="award-name font-medium">Red Dot — Brands &amp; Communication</span>
+          <span class="mono text-xs muted">«Кедр Кофе»</span>
+        </div>
+        <div class="award-row">
+          <span class="mono text-xs muted">2023</span>
+          <span class="award-name font-medium">Awwwards — Site of the Day ×2</span>
+          <span class="mono text-xs muted">«Ателье №7»</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <span class="label reveal" data-scramble="[ 06 — Клиенты ]">[ 06 — Клиенты ]</span>
+      <h2 class="h2 mt-4 mb-10 lm"><span>С кем работали</span></h2>
+      <div class="flex flex-wrap gap-3 reveal d1">
+        <span class="client-tag">Восток Аэр</span>
+        <span class="client-tag">Гелиос Банк</span>
+        <span class="client-tag">Архи.Плана</span>
+        <span class="client-tag">Театр Сфера</span>
+        <span class="client-tag">Луна Лаборатории</span>
+        <span class="client-tag">Полюс Ритейл</span>
+        <span class="client-tag">Квант Медиа</span>
+        <span class="client-tag">Стаммат</span>
+        <span class="client-tag">Мост Групп</span>
+        <span class="client-tag">Флакон Кафе</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact" class="py-28 md:py-36 relative overflow-hidden">
+  <div class="absolute inset-0 hero-glow pointer-events-none" aria-hidden="true" style="transform:translateY(-20%)"></div>
+  <div class="relative max-w-[1400px] mx-auto px-5 md:px-10 grid md:grid-cols-2 gap-16">
+    <div>
+      <span class="label reveal" data-scramble="[ 07 — Контакт ]">[ 07 — Контакт ]</span>
+      <h2 class="h2 mt-4 leading-snug">
+        <span class="lm"><span>Обсудим</span></span>
+        <span class="lm" style="transition-delay:.12s"><span style="color:var(--accent)">ваш проект?</span></span>
+      </h2>
+      <p class="muted mt-8 max-w-md leading-relaxed reveal d1">
+        Расскажите о задаче в паре фраз — ответим в течение рабочего дня,
+        зададим правильные вопросы и предложим формат работы.
+      </p>
+      <div class="mt-12 space-y-5 reveal d2">
+        <a href="mailto:hello@sloystudio.ru" class="block font-display font-semibold text-2xl md:text-3xl hover:text-[color:var(--accent)] transition-colors" style="transition:color .3s">
+          hello@sloystudio.ru
+        </a>
+        <a href="tel:+74951203804" class="block mono text-sm muted hover:text-[color:var(--bone)] transition-colors" style="transition:color .3s">+7 495 120-38-04</a>
+        <p class="mono text-[11px] uppercase tracking-[.2em] muted">Москва, Авиамотороная стр. 50Б, стр. 1</p>
+      </div>
+    </div>
+
+    <form id="contactForm" novalidate class="reveal d1">
+      <div class="grid sm:grid-cols-2 gap-8">
+        <div>
+          <label for="fName" class="mono text-[11px] uppercase tracking-[.22em] muted">Ваше имя *</label>
+          <input id="fName" name="name" type="text" class="field" placeholder="Александр" required>
+        </div>
+        <div>
+          <label for="fMail" class="mono text-[11px] uppercase tracking-[.22em] muted">E-mail *</label>
+          <input id="fMail" name="email" type="email" class="field" placeholder="a@company.ru" required>
+        </div>
+      </div>
+      <div class="mt-8">
+        <label for="fBudget" class="mono text-[11px] uppercase tracking-[.22em] muted">Бюджет</label>
+        <select id="fBudget" name="budget" class="field">
+          <option>Обсудим вместе</option>
+          <option>До 300 000 ₽</option>
+          <option>300 000 — 800 000 ₽</option>
+          <option>800 000 ₽ — 2 млн ₽</option>
+          <option>Больше 2 млн ₽</option>
+        </select>
+      </div>
+      <div class="mt-8">
+        <label for="fMsg" class="mono text-[11px] uppercase tracking-[.22em] muted">О проекте *</label>
+        <textarea id="fMsg" name="message" rows="4" class="field resize-none" placeholder="Пара фраз о задаче, сроках и ссылках — если есть" required></textarea>
+      </div>
+      <div class="flex flex-wrap items-center gap-6 mt-10">
+        <button type="submit" class="btn btn-solid" id="formBtn">Отправить заявку <span class="arr">↗</span></button>
+        <p id="formNote" class="mono text-xs" style="color:var(--accent); opacity:0; transition:opacity .4s ease">Заявка отправлена — ответим в течение рабочего дня ✓</p>
+      </div>
+      <p class="mono text-[10px] uppercase tracking-[.18em] muted mt-8">* — обязательные поля. Никакого спама, только ответ по делу.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="border-t pt-10 pb-8" style="border-color:var(--line-soft)">
+  <div class="max-w-[1400px] mx-auto px-5 md:px-10">
+    <div class="grid md:grid-cols-4 gap-10 mb-16">
+      <div>
+        <a href="#top" class="font-display font-extrabold text-2xl">СЛОЙ<span style="color:var(--accent)">°</span></a>
+        <p class="muted text-sm mt-4 leading-relaxed max-w-[220px]">Студия цифрового дизайна и разработки. Москва, с 2014 года.</p>
+      </div>
+      <div>
+        <div class="mono text-[11px] uppercase tracking-[.22em] muted mb-4">Навигация</div>
+        <div class="space-y-2 text-sm">
+          <a href="#works" class="block hover:text-[color:var(--accent)] transition-colors">Работы</a>
+          <a href="#services" class="block hover:text-[color:var(--accent)] transition-colors">Услуги</a>
+          <a href="#process" class="block hover:text-[color:var(--accent)] transition-colors">Процесс</a>
+          <a href="#contact" class="block hover:text-[color:var(--accent)] transition-colors">Контакт</a>
+        </div>
+      </div>
+      <div>
+        <div class="mono text-[11px] uppercase tracking-[.22em] muted mb-4">Контакты</div>
+        <div class="space-y-2 text-sm">
+          <a href="mailto:hello@sloystudio.ru" class="block hover:text-[color:var(--accent)] transition-colors">hello@sloystudio.ru</a>
+          <a href="tel:+74951203804" class="block hover:text-[color:var(--accent)] transition-colors">+7 495 120-38-04</a>
+          <span class="muted block">Пн–Пт, 10:00–19:00 МСК</span>
+        </div>
+      </div>
+      <div>
+        <div class="mono text-[11px] uppercase tracking-[.22em] muted mb-4">Соцсети</div>
+        <div class="space-y-2 text-sm">
+          <a href="#top" class="block hover:text-[color:var(--accent)] transition-colors">Telegram</a>
+          <a href="#top" class="block hover:text-[color:var(--accent)] transition-colors">Behance</a>
+          <a href="#top" class="block hover:text-[color:var(--accent)] transition-colors">Dribbble</a>
+          <a href="#top" class="block hover:text-[color:var(--accent)] transition-colors">VK</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-word text-center" aria-hidden="true">СЛОЙ°</div>
+
+    <div class="mt-10 pt-6 border-t flex flex-wrap items-center justify-between gap-4 mono text-[11px] uppercase tracking-[.18em] muted" style="border-color:var(--line-soft)">
+      <span>© 2026 Слой.Студия</span>
+      <span>Сделано вручную на HTML · CSS · JS</span>
+      <span><span class="js-clock">--:--:--</span> МСК</span>
+      <a href="#top" class="hover:text-[color:var(--accent)] transition-colors">Наверх ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Moscow clock ---------- */
+  function tickClock(){
+    var t = new Date().toLocaleTimeString('ru-RU', { timeZone:'Europe/Moscow', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    document.querySelectorAll('.js-clock').forEach(function(el){ el.textContent = t; });
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ---------- scramble decode ---------- */
+  var CHARS = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЯ#%/*+=—';
+  function runScramble(el){
+    if (el.dataset.done) return;
+    el.dataset.done = '1';
+    var text = el.getAttribute('data-scramble');
+    if (REDUCED || !text){ el.textContent = text || el.textContent; return; }
+    var frame = 0;
+    function tick(){
+      var out = '';
+      for (var i = 0; i < text.length; i++){
+        if (text[i] === ' '){ out += ' '; continue; }
+        var resolveAt = i * 3 + 8;
+        if (frame >= resolveAt) out += text[i];
+        else out += CHARS[(Math.random() * CHARS.length) | 0];
+      }
+      el.textContent = out;
+      frame++;
+      if (frame <= text.length * 3 + 10) requestAnimationFrame(tick);
+      else el.textContent = text;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- counters ---------- */
+  function animateCount(el){
+    if (el.dataset.counted) return;
+    el.dataset.counted = '1';
+    var target = parseInt(el.dataset.count, 10);
+    var suffix = el.dataset.suffix || '';
+    if (REDUCED){ el.textContent = target + suffix; return; }
+    var dur = 1500, t0 = performance.now();
+    function step(t){
+      var p = Math.min(1, (t - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * e) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- intersection reveals ---------- */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      var el = en.target;
+      el.classList.add('in');
+      if (el.hasAttribute('data-scramble')) runScramble(el);
+      if (el.hasAttribute('data-count')) animateCount(el);
+      io.unobserve(el);
+    });
+  }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+
+  document.querySelectorAll('.reveal, .lm, [data-scramble], [data-count]').forEach(function(el){
+    io.observe(el);
+  });
+
+  /* ---------- progress bar + header ---------- */
+  var bar = document.getElementById('pbar');
+  var header = document.getElementById('header');
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.transform = 'scaleX(' + (max > 0 ? h.scrollTop / max : 0) + ')';
+    header.classList.toggle('scrolled', h.scrollTop > 24);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- mobile menu ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var menuClose = document.getElementById('menuClose');
+  var menu = document.getElementById('menu');
+  function setMenu(open){
+    document.body.classList.toggle('menu-open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  menuBtn.addEventListener('click', function(){
+    setMenu(!document.body.classList.contains('menu-open'));
+  });
+  menuClose.addEventListener('click', function(){ setMenu(false); });
+  menu.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ setMenu(false); });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') setMenu(false);
+  });
+
+  /* ---------- contact form ---------- */
+  var form = document.getElementById('contactForm');
+  var note = document.getElementById('formNote');
+  var btn = document.getElementById('formBtn');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!form.checkValidity()){
+      form.reportValidity();
+      return;
+    }
+    btn.disabled = true;
+    btn.innerHTML = 'Отправлено ✓';
+    note.style.opacity = '1';
+    form.querySelectorAll('input, textarea, select').forEach(function(f){ f.value = ''; });
+    setTimeout(function(){
+      btn.disabled = false;
+      btn.innerHTML = 'Отправить заявку <span class="arr">↗</span>';
+      note.style.opacity = '0';
+    }, 4500);
+  });
+})();
+</script>
+</body>
+</html>
